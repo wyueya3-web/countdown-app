@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>倒数日</title>
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f2f2f7;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+}
+
+.input-area {
+  background: white;
+  padding: 15px;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+  margin-bottom: 20px;
+}
+
+input {
+  width: 100%;
+  margin: 8px 0;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background: #007aff;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+li {
+  list-style: none;
+  background: white;
+  padding: 15px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+</style>
+</head>
+<body>
+
+<h1>倒数日</h1>
+
+<div class="input-area">
+  <input type="text" id="title" placeholder="目标名称">
+  <input type="date" id="date">
+  <button onclick="addEvent()">添加</button>
+</div>
+
+<ul id="list"></ul>
+
+<script>
+let events = JSON.parse(localStorage.getItem("events")) || [];
+
+function save() {
+  localStorage.setItem("events", JSON.stringify(events));
+}
+
+function addEvent() {
+  const title = document.getElementById("title").value;
+  const date = document.getElementById("date").value;
+  if (!title || !date) return;
+
+  events.push({ title, date });
+  save();
+  render();
+}
+
+function deleteEvent(index) {
+  events.splice(index, 1);
+  save();
+  render();
+}
+
+function render() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  events.forEach((event, index) => {
+    const today = new Date();
+    const target = new Date(event.date);
+    const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <strong>${event.title}</strong><br>
+      还剩 ${diff} 天
+      <button onclick="deleteEvent(${index})" style="margin-top:5px;background:red;">删除</button>
+    `;
+    list.appendChild(li);
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
